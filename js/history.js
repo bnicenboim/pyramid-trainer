@@ -81,9 +81,9 @@ export function renderTakes() {
   const best = Math.max(...takes.map(t => t.points));
   const subName = { '1': 'quarters', '2': 'eighths', '3': 'triplets', '4': 'sixteenths' };
   const fmt = t => { const d = new Date(t.d); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
-  const rows = takes.slice(-12).reverse().map(t => `<tr${t.points === best ? ' class="best"' : ''}><td>${fmt(t)}</td><td>${t.bpm}</td><td>${t.bars}</td><td>${t.subs.length === 4 ? 'pyramid' : t.subs.split('').map(k => subName[k]).join('+')}</td><td>${t.score}</td><td>×${t.diff.toFixed(2)}</td><td><b>${t.points}</b>${t.points === best ? ' ★' : ''}</td></tr>`).join('');
+  const rows = takes.slice(-12).reverse().map(t => `<tr${t.points === best ? ' class="best"' : ''}><td>${fmt(t)}</td><td>${t.bpm}</td><td>${t.bars}</td><td>${t.subs.length === 4 ? 'pyramid' : t.subs.split('').map(k => subName[k]).join('+<wbr>')}</td><td>${t.score}</td><td>×${t.diff.toFixed(2)}</td><td><b>${t.points}</b>${t.points === best ? ' ★' : ''}</td></tr>`).join('');
   el.innerHTML = `<div class="takes-head"><span>Takes (${takes.length}, best ${best} points)</span><button class="btn btn-secondary btn-sm" id="clearTakes" title="Forget the takes table and the CSV log">Clear history</button></div>
-    <table class="takes"><thead><tr><th>When</th><th>BPM</th><th>Bars</th><th>Notes</th><th>Score</th><th>Difficulty</th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>`;
+    <table class="takes"><thead><tr><th>When</th><th>BPM</th><th>Bars</th><th>Notes</th><th>Score</th><th><span class="long">Difficulty</span><span class="short">Diff.</span></th><th>Points</th></tr></thead><tbody>${rows}</tbody></table>`;
   el.hidden = false;
   $('clearTakes').addEventListener('click', () => { try { localStorage.removeItem(TAKES_KEY); localStorage.removeItem(CSV_KEY); } catch (e) {} renderTakes(); updateCsvBtn(); });
 }

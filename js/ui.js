@@ -32,6 +32,7 @@ export function litDot(idx, cls='lit') {
 }
 
 const STEP_LABEL = { 1: '♩', 2: '♪', 3: '♪₃', 4: '♬' }, STEP_NAME = { 1: 'Quarter', 2: 'Eighth', 3: 'Triplet', 4: 'Sixteenth' };
+const STEP_SHORT = { 1: 'Qtr', 2: '8th', 3: 'Trip', 4: '16th' }; // phones, where the whole sequence must fit one line
 export function selectedSteps() {
   const boxes = [...document.querySelectorAll('#stepPick input')];
   let sel = boxes.filter(b => b.checked).map(b => +b.dataset.divs);
@@ -53,7 +54,7 @@ export function buildPyramidSeq() {
     const el = document.createElement('div');
     el.className = 'pseq-step';
     el.id = 'ps' + i;
-    el.innerHTML = `<span style="font-size:1rem">${labels[i]}</span><span>${names[i]}</span>`;
+    el.innerHTML = `<span class="sym">${labels[i]}</span><span class="long">${names[i]}</span><span class="short">${STEP_SHORT[d]}</span>`;
     pyramidSeq.appendChild(el);
   });
 }
@@ -104,8 +105,7 @@ function upcomingBars(cur, n) {
 export function renderBarsRow(cur) {
   const row = $('barsRow');
   if (!cur) { row.innerHTML = ''; return; }
-  const n = Math.max(2, Math.min(4, Math.floor(row.clientWidth / 150)));
-  const bars = upcomingBars(cur, n);
+  const bars = upcomingBars(cur, 4);
   const beatInBar = Math.floor(cur.idx / cur.sub) % 4;
   row.innerHTML = bars.map((b, i) => {
     if (b.end) return `<span class="bar end"><span class="lbl">end</span><span class="beats">𝄂</span></span>`;
@@ -114,6 +114,12 @@ export function renderBarsRow(cur) {
     const lbl = b.lbl || (change ? SUB_WORD[b.sub] + 's' : '');
     return `<span class="bar${i === 0 ? ' cur' : ''}${change ? ' change' : ''}${b.ci ? ' ci' : ''}"><span class="lbl">${lbl}</span><span class="beats">${beats}</span></span>`;
   }).join('');
+  // Keep the bars that fit, at least two; when two are still too wide (a phone), their notes shrink until they fit
+  const width = sel => [...row.querySelectorAll(sel)].reduce((w, el) => w + el.offsetWidth, 0);
+  row.style.removeProperty('--fit');
+  while (row.children.length > 2 && width('.bar') > row.clientWidth) row.lastElementChild.remove();
+  const all = width('.bar'), notes = width('.beats');
+  if (all > row.clientWidth && notes > 0) row.style.setProperty('--fit', Math.max(0.3, (row.clientWidth - (all - notes) - 2) / notes).toFixed(3));
 }
 export function updateSessionHead(cur) {
   const h = $('sessionHead');
@@ -126,9 +132,9 @@ export function updateSessionHead(cur) {
   if (S.autoMode) {
     const maxR = Math.max(0, +$('maxRounds').value || 0);
     const sub = S.inCountIn ? S.PYRAMID_SEQ[0] : S.subdivisions;
-    h.innerHTML = `Round ${S.roundsDone + 1}${maxR ? ' of ' + maxR : ''} · ${S.bpm} BPM <small>· ${S.inCountIn ? 'count-in' : SUB_WORD[sub] + 's'}${S.inCountIn ? '' : ` (bar ${(cur ? cur.barInStep : 0) + 1}/${S.barsPerStep})`}${progress}</small>${next}`;
+    h.innerHTML = `Round ${S.roundsDone + 1}${maxR ? ' of ' + maxR : ''} · ${S.bpm} BPM <small><span class="sep">· </span>${S.inCountIn ? 'count-in' : SUB_WORD[sub] + 's'}${S.inCountIn ? '' : ` (bar ${(cur ? cur.barInStep : 0) + 1}/${S.barsPerStep})`}${progress}</small>${next || '<span class="next"></span>'}`;
   } else {
-    h.innerHTML = `${S.bpm} BPM <small>· ${S.inCountIn ? 'count-in' : SUB_WORD[S.subdivisions] + 's'}${progress}</small>`;
+    h.innerHTML = `${S.bpm} BPM <small><span class="sep">· </span>${S.inCountIn ? 'count-in' : SUB_WORD[S.subdivisions] + 's'}${progress}</small>`;
   }
   updateHeadTime();
 }
@@ -156,4 +162,16 @@ export function updateCountdownDisplay() {
              : S.recDest ? 'count-in — grid anchored, you can start playing' : 'count-in';
   countdownOverlay.innerHTML = `${barsLeft}<small>${note}</small>`;
   countdownOverlay.classList.add('show');
+}
+
+// On Start: scroll so that the Stop button and the beat display (session header down to the status line) are on
+// screen, centered. When they do not fit together, the beat display goes to the bottom of the screen with as much
+// as possible above it. Nothing moves when all of it is visible already.
+export function scrollToPractice() {
+  const pad = 8, room = window.innerHeight - 2 * pad, top = el => el.getBoundingClientRect().top + window.scrollY;
+  const from = top(document.querySelector('.transport')), head = top($('sessionHead'));
+  const end = $('statusMsg').getBoundingClientRect().bottom + window.scrollY;
+  if (from >= window.scrollY + pad && end <= window.scrollY + pad + room) return;
+  const y = end - from <= room ? (from + end - window.innerHeight) / 2 : end - head <= room ? end + pad - window.innerHeight : head - pad;
+  window.scrollTo({ top: Math.max(0, y), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }

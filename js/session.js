@@ -1,7 +1,7 @@
 // Starting and stopping a session.
 import { S } from './state.js';
 import { $, beatTrack, countdownOverlay, deviceSel, statusMsg, startBtn, pauseBtn, stepFill, manualSubdiv, noInput, resetPauseBtn } from './dom.js';
-import { buildBeatDots, litDot, updatePyramidUI, renderBarsRow, updateSessionHead, updateHeadTime, updateCountdownDisplay } from './ui.js';
+import { buildBeatDots, litDot, updatePyramidUI, renderBarsRow, updateSessionHead, updateHeadTime, updateCountdownDisplay, scrollToPractice } from './ui.js';
 import { ciBg, pollClickHeard, pollSessionLevel, updateSigMeter } from './audio.js';
 import { getMicStream, updateMicReleaseBtn, micErrorMsg, applySink, populateDevices, resetMicToggle } from './devices.js';
 import { SCHED_MS, countInSubdiv, setBpm, scheduleTick, randomBpm } from './scheduler.js';
@@ -106,6 +106,8 @@ export async function startAudio() {
     }, SCHED_MS);
 
     starting = false; startBtn.disabled = false;
+    updateSessionHead(null); // the header gets its full height now, before the page is scrolled to it
+    requestAnimationFrame(scrollToPractice); // outside this try: a failed scroll must not stop the session
     startFrameLoop();
     return true;
   } catch(e) {

@@ -75,6 +75,8 @@ input.bpm-val::-webkit-inner-spin-button, input.bpm-val::-webkit-outer-spin-butt
 /* Auto pyramid */
 .pyramid-seq { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
 .pseq-step { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border); color: var(--fg2); font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; transition: all 0.15s; min-width: 42px; }
+.pseq-step .sym { font-size: 1rem; }
+.short { display: none; } /* an abbreviation shown instead of .long on phones */
 .pseq-step.cur { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
 .pseq-step.done { opacity: 0.5; }
 .pseq-arrow { color: var(--fg2); font-size: 0.75rem; }
@@ -109,7 +111,7 @@ label[title] { cursor: help; }
 .bars-row .bar.end { border-left: 3px double var(--fg2); }
 .bars-row .lbl { font-size: 0.62rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg2); height: 1.1em; margin-bottom: 2px; }
 .bars-row .bar.cur .lbl, .bars-row .bar.change .lbl { color: var(--amber); font-weight: 600; }
-.bars-row .beats { display: inline-flex; gap: 6px; }
+.bars-row .beats { display: inline-flex; gap: calc(6px * var(--fit, 1)); font-size: calc(var(--fit, 1) * 1em); } /* --fit: set by renderBarsRow when the bars are too wide */
 .bars-row .beat { position: relative; }
 .bars-row .beat.now { color: var(--amber); text-shadow: 0 0 10px var(--amber); }
 .bars-row .beat sup { font-size: 0.5em; position: absolute; top: -0.5em; left: 50%; transform: translateX(-50%); }
@@ -203,10 +205,47 @@ table.pos tr.bad td:nth-child(3) { color: var(--red); font-weight: 600; }
 /* Phones: larger text (every size is in rem) */
 @media (max-width: 520px) {
   html { font-size: 112.5%; }
+  .app { gap: 11px; }
   /* tempo: number and buttons on the first line, the slider on its own line below */
   .bpm-row { flex-wrap: wrap; }
   .bpm-row input[type=range] { order: 1; flex: 0 0 100%; height: 28px; }
   .pm-btns { margin-left: auto; gap: 8px; }
+  /* Auto pyramid: the steps on one line (as buttons, see below), the sequence on one line with short names */
+  #stepPick { gap: 6px; }
+  #stepPick .pick-lbl { flex-basis: 100%; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.09em; }
+  .pyramid-seq { flex-wrap: nowrap; gap: 3px; }
+  .pseq-step { flex: 1 1 0; min-width: 0; padding: 5px 0; }
+  .long { display: none; }
+  .short { display: inline; }
+  .pseq-arrow { font-size: 0.65rem; }
+  /* Session header: always the same number of lines, so the beat display below it does not jump */
+  .session-head small, .session-head .next { display: block; }
+  .session-head small { font-size: 0.72rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .session-head .sep { display: none; }
+  .session-head .next { min-height: 1.3em; font-size: 0.9rem; }
+  .round-lbl { display: none; } /* the session header shows the round and the tempo already */
+  /* Beat dots all on one line; bars row with less room above the notes */
+  .beat-track { flex-wrap: nowrap; }
+  .beat-cell { width: auto; flex: 0 1 22px; min-width: 0; }
+  .bars-row { min-height: 1.8em; }
+  .bars-row .bar { padding: 0 4px; }
+  /* Results: tables narrow enough for the screen */
+  .rec-panel { padding: 12px 10px; }
+  .ana-tile.wide { padding: 8px 6px; }
+  .takes-panel { font-size: 0.7rem; }
+  table.takes th, table.takes td { padding: 3px; }
+  table.takes th { font-size: 0.56rem; letter-spacing: 0.02em; }
+  .zoomctl { max-width: 100%; }
+  .zoomctl input[type=range] { min-width: 0; }
+}
+/* Phones: the steps as four toggle buttons like the subdivision buttons; older browsers keep the checkboxes */
+@supports selector(:has(*)) {
+  @media (max-width: 520px) {
+    #stepPick label.chk { position: relative; flex: 1 1 0; min-width: 0; justify-content: center; margin: 0; padding: 9px 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--fg2); font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    #stepPick label.chk input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+    #stepPick label.chk:has(input:checked) { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+    #stepPick label.chk:has(input:focus-visible) { outline: 2px solid var(--amber); outline-offset: 2px; }
+  }
 }
 /* Touch screens: buttons large enough for a thumb */
 @media (pointer: coarse), (max-width: 520px) {
@@ -216,4 +255,14 @@ table.pos tr.bad td:nth-child(3) { color: var(--red); font-weight: 600; }
 @media (max-width: 420px) {
   .bpm-val { font-size: 1.9rem; }
   .step-btn { min-width: 58px; }
+}
+@media (max-width: 340px) {
+  .session-head small { font-size: 0.68rem; }
+  #stepPick label.chk { letter-spacing: 0; }
+  .pseq-arrow { display: none; }
+  .beat-lbl { font-size: 0.52rem; }
+  .rec-panel { padding: 12px 8px; }
+  table.takes { font-size: 0.64rem; }
+  table.takes th { font-size: 0.52rem; }
+  table.takes th, table.takes td { padding: 3px 2px; }
 }

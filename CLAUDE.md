@@ -73,7 +73,7 @@ There is no real-time note detection (it was tried and removed: unreliable on re
 | `js/core/bands.js` | `bandsFor`, `ioiWeight` |
 | `js/core/findings.js` | `buildFindings` |
 | `js/vanish.js` | vanishing-metronome tables `VANISH_DEF` / `VANISH_SEQ` and stage logic |
-| `js/ui.js` | `buildBeatDots`, `buildPyramidSeq` (sequence from the selected steps), `renderBarsRow` / `upcomingBars` (the ♩♫♬ bar notation), `updateSessionHead` (round, BPM, bar x of y, time) |
+| `js/ui.js` | `buildBeatDots`, `buildPyramidSeq` (sequence from the selected steps), `renderBarsRow` / `upcomingBars` (the ♩♫♬ bar notation), `updateSessionHead` (round, BPM, bar x of y, time), `scrollToPractice` (on Start, scrolls the beat display into view) |
 | `js/audio.js` | `playTone`, `synthClick` (four sounds), `playClick`, `pollClickHeard` (does the input hear the click during the count-in?) |
 | `js/devices.js` | `getMicStream` (one stream kept open; echo cancellation, noise suppression and AGC off), `populateDevices`, `populateOutputs`, `applySink`, mic test |
 | `js/scheduler.js` | `scheduleTick` (lookahead scheduler), `endCountIn`, `advancePyramidStep`, `applyProgression`, `randomBpm`, `timeDone` |
